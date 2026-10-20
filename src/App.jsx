@@ -716,6 +716,11 @@ export default function App(){
   const [archF,setArchF]=useState("ALL");
   const [yearF,setYearF]=useState("ALL");
   const [teamF,setTeamF]=useState("ALL");
+  const POOL_PAGE_SIZE = 60;
+  const [visibleCount, setVisibleCount] = useState(POOL_PAGE_SIZE);
+  useEffect(() => {
+    setVisibleCount(POOL_PAGE_SIZE);
+  }, [posF, search, archF, yearF, teamF, sortBy, sortDir]);
   const [inSeason,setInSeason]=useState(false);
   const [bracket,setBracket]=useState(null);
   const [playoffResult,setPlayoffResult]=useState(null);
@@ -5411,6 +5416,11 @@ if(phase==="teamSetup") return(
       ? a.name.localeCompare(b.name)
       : b.name.localeCompare(a.name);
   });
+  // The pool can be 1,000+ players after filtering; rendering every card at once produced
+  // a 50,000px-tall page. Page it client-side instead of virtualizing, since the grid's
+  // column count already depends on viewport width (auto-fill) which off-the-shelf list
+  // virtualizers don't handle well.
+  const visibleDisplay = display.slice(0, visibleCount);
 
   return (
     <div
@@ -6579,7 +6589,7 @@ if(phase==="teamSetup") return(
                 minWidth: 0,
               }}
             >
-              {display.map((p) => {
+              {visibleDisplay.map((p) => {
                 const inR = myIds.has(p.id);
                 const targetSlot = slotSel || p.pos;
                 const prev = roster[targetSlot];
@@ -6820,6 +6830,27 @@ if(phase==="teamSetup") return(
                 );
               })}
             </div>
+
+            {visibleCount < display.length && (
+              <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}>
+                <button
+                  onClick={() => setVisibleCount((c) => c + POOL_PAGE_SIZE)}
+                  style={{
+                    background: "#1e293b",
+                    border: "1px solid #334155",
+                    color: "#e2e8f0",
+                    borderRadius: 10,
+                    padding: "10px 20px",
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  Show {Math.min(POOL_PAGE_SIZE, display.length - visibleCount)} more
+                  ({visibleCount} of {display.length})
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

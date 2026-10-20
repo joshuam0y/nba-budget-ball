@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Scratch output of filter_nba_stats.py; the real pool files live in public/
+/all_nba_filtered.csv
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

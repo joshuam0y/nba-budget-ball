@@ -1,0 +1,65 @@
+name: Weekly stats refresh
+
+# Pulls the latest completed season's real per-100-possession stats from
+# stats.nba.com (free, no API key, via the nba_api package), merges them into
+# normalizedstats223.csv, and regenerates the filtered draft pool. Weekly is
+# plenty - box score averages don't swing hourly like live game data does.
+on:
+  schedule:
+    - cron: "32 9 * * 1" # Monday mornings, UTC
+  workflow_dispatch:
+    inputs:
+      season_label:
+        description: "nba_api season string, e.g. 2025-26"
+        required: false
+        default: "2025-26"
+      season_year:
+        description: "This dataset's season number for that season (2025-26 -> 2026)"
+        required: false
+        default: "2026"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install refresh dependencies
+        run: pip install -r requirements-refresh.txt
+
+      - name: Refresh current-season stats
+        run: |
+          python refresh_current_season.py \
+            --season-label "${{ github.event.inputs.season_label || '2025-26' }}" \
+            --season-year "${{ github.event.inputs.season_year || '2026' }}"
+
+      # Regenerates the scratch all_nba_filtered.csv (gitignored) at the full
+      # historical rating scale, including the new season, purely so the next
+      # step can slice this season's rows back out at consistent cost/rating.
+      - name: Recompute ratings against full history
+        run: python filter_nba_stats.py
+
+      # The app loads public/all_nba_filtered.csv (the stable historical bundle,
+      # untouched here) plus public/current_nba_filtered.csv (this small file)
+      # and concatenates them - see the fetch() calls in src/App.jsx.
+      - name: Extract this season into the supplemental pool file
+        run: |
+          python extract_current_season.py \
+            --season-year "${{ github.event.inputs.season_year || '2026' }}"
+
+      - name: Commit updated stats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add normalizedstats223.csv public/current_nba_filtered.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Weekly stats refresh"
+          git push
