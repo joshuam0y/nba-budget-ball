@@ -2017,7 +2017,9 @@ const soundtrackRef = useRef(null);
 
   const playerSeasonRows = (() => {
     const players = season.players || {};
-    return POSITIONS.map((pos) => roster[pos]).filter(Boolean).map((p) => {
+    return POSITIONS.map((pos) => {
+      const p = roster[pos];
+      if (!p) return null;
       const s = players[p.name];
       if (!s || !s.gp) return null;
       return { name: p.name, pos: p.pos || pos, gp: s.gp, pts: s.pts, reb: s.reb, ast: s.ast, stl: s.stl, blk: s.blk, tov: s.tov, fgm: s.fgm, fga: s.fga, tpm: s.tpm, tpa: s.tpa, ftm: s.ftm, fta: s.fta };
