@@ -3529,6 +3529,7 @@ if(phase==="teamSetup") return(
             </div>
           </div>
         )}
+        <p style={{textAlign:"center",fontSize:12,color:"#64748b",margin:"16px 0 0"}}>Made by <a href="https://joshuamoy.com/" target="_blank" rel="noopener noreferrer" style={{color:"#93c5fd"}}>Joshua Moy</a></p>
       </div>
     </div>
   </div>
@@ -6855,6 +6856,9 @@ if(phase==="teamSetup") return(
         </div>
       </div>
       </div>
+      <p style={{ textAlign: "center", fontSize: 13, color: "#94a3b8", padding: "22px 12px 18px", margin: 0 }}>
+        Made by <a href="https://joshuamoy.com/" target="_blank" rel="noopener noreferrer" style={{ color: "#93c5fd" }}>Joshua Moy</a>
+      </p>
     </div>
   );
 }
